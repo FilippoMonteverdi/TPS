@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<products>
+  <product id="x01">
+    <name>Borraccia Sport</name>
+    <category>Sport</category>
+    <price>12.5</price>
+    <desc>Acciaio inox, 750ml.</desc>
+  </product>
+  <product id="x02">
+    <name>Zaino Trek</name>
+    <category>Sport</category>
+    <price>45.0</price>
+    <desc>Capacità 30L, resistente all'acqua.</desc>
+  </product>
+</products>

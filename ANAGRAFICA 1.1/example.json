@@ -1,0 +1,71 @@
+[
+    {
+        "nome": "Enrico",
+        "cognome": "Papi",
+        "data_nascita": "1969/02/01",
+        "classe": "5D"
+    },
+    {
+        "nome": "Kim",
+        "cognome": "Cin Ciang",
+        "data_nascita": "1967/11/03",
+        "classe": "5B"
+    },
+    {
+        "nome": "Sameuele",
+        "cognome": "Maz",
+        "data_nascita": "1967/11/04",
+        "classe": "5C"
+    }, {
+        "nome": "Gianfrancesco",
+        "cognome": "Curzio",
+        "data_nascita": "1967/11/05",
+        "classe": "3A"
+    },
+    {
+        "nome": "Marco",
+        "cognome": "Imboldi",
+        "data_nascita": "1967/11/06",
+        "classe": "4B"
+    },
+    {
+        "nome": "Oscar",
+        "cognome": "Smeraldi",
+        "data_nascita": "1967/11/07",
+        "classe": "4A"
+    },  {
+        "nome": "Benjamin ",
+        "cognome": "Netanyahu",
+        "data_nascita": "1949/10/21",
+        "classe": "2A"
+    },
+    {
+        "nome": "Sigma ",
+        "cognome": "Boy",
+        "data_nascita": "1967/11/08",
+        "classe": "5E"
+    },
+    {
+        "nome": "Elena",
+        "cognome": "Cuccaro",
+        "data_nascita": "1967/11/09",
+        "classe": "3D"
+    },
+    {
+        "nome": "Marco",
+        "cognome": "Castelli",
+        "data_nascita": "1967/11/10",
+        "classe": "3C"
+    }, {
+        "nome": "Giuseppe",
+        "cognome": "Vaccaro",
+        "data_nascita": "1967/11/11",
+        "classe": "2B"
+    },
+    {
+        "nome": "Matteo",
+        "cognome": "Rubino",
+        "data_nascita": "1967/11/12",
+        "classe": "1B"
+    }
+]

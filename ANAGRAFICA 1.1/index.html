@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Anagrafica 1.1</title>
+</head>
+<body>
+    <h1>Anagrafica 1.1</h1>
+    <!-- Menu con lke robe -->
+    <label>Stampa:</label>
+    <select id="selection">
+        <option value="all">Tutto</option>
+        <option value="minor">Solo minorenni</option>
+    </select>
+    <!-- cerco gente cognome-->
+    <input type="search" id="search" placeholder="Cerca cognome">
+    <!-- check dei dati-->
+    <table border="1">
+        <thead>
+            <tr>
+                <th>Nome</th>
+                <th>Cognome</th>
+                <th>Data di nascita</th>
+                <th>Generazione</th>
+                <th>Classe</th>
+            </tr>
+        </thead>
+        <!-- tabella da riempire con roba-->
+        <tbody id="tbody"></tbody>
+    </table>
+    <script>
+    //contenitore dati json
+    var data = [];
+    //do persona a il coso che ho generato
+    function generazione(d) {
+        var anno = new Date(d).getFullYear(); //anno data persona
+        if (anno < 1946) {
+            return "Silent Generation";
+        } else if (anno < 1965) {
+            return "Baby Boomers";
+        } else if (anno < 1981) {
+            return "Generazione X";
+        } else if (anno < 1997) {
+            return "Millennials";
+        } else {
+            return "Generazione Z";
+        }
+    }
+    var tabella = document.getElementById("tbody"); 
+    var select = document.getElementById("selection"); 
+    var cerca = document.getElementById("search"); 
+    //richiesta per leggere i dati del json
+    var richiesta = new XMLHttpRequest();
+    richiesta.open("GET", "example.json"); 
+    richiesta.send(); 
+    richiesta.onload = function() {
+        //salvo i dati
+        data = JSON.parse(richiesta.responseText)
+        //riempio tabella
+        for (var i = 0; i < data.length; i++) {
+            var p = data[i];
+            tabella.innerHTML += "<tr><td>" + p.cognome + "</td><td>" + p.nome + "</td><td>" + p.data_nascita + "</td><td>" + generazione(p.data_nascita) + "</td><td>" + p.classe + "</td></tr>";
+        }
+    }
+    select.onchange = function() {
+        var tipo = select.value; 
+        tabella.innerHTML = ""; 
+        //controllo persone
+        for (var j = 0; j < data.length; j++) {
+            var persona = data[j];
+            //calcola l’età approsim
+            var eta = (new Date() - new Date(persona.data_nascita)) / (1000 * 60 * 60 * 24 * 365)
+            //se scelgo solo minorennnii mostra loro se no tutti 
+            if (tipo == "all" || (tipo == "minor" && eta < 18)) {
+                tabella.innerHTML += "<tr><td>" + persona.cognome + "</td><td>" + persona.nome + "</td><td>" + persona.data_nascita + "</td><td>" + generazione(persona.data_nascita) + "</td><td>" + persona.classe + "</td></tr>";
+            }
+        }
+    }
+    //quando pigio qualcosa dentro
+    cerca.oninput = function() {
+        var valore = cerca.value.toLowerCase(); 
+        tabella.innerHTML = ""; 
+        //controllo cognomi
+        for (var k = 0; k < data.length; k++) {
+            var p2 = data[k];
+            //mostro se il cognome e quello
+            if (p2.cognome.toLowerCase().indexOf(valore) != -1) {
+                tabella.innerHTML += "<tr><td>" + p2.cognome + "</td><td>" + p2.nome + "</td><td>" + p2.data_nascita + "</td><td>" + generazione(p2.data_nascita) + "</td><td>" + p2.classe + "</td></tr>";
+            }
+        }
+    }
+    </script>
+</body>
+</html>

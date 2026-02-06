@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <title>Anagrafica 2.0</title>
+</head>
+<body>
+<h1>Anagrafica 2.0</h1>
+<!--stampo tutto o i maggiorenni -->
+<label>Stampa: </label>
+<select id="selection">
+    <option value="all">Tutto</option>
+    <option value="adult">Solo maggiorenni</option>
+</select>
+<input id="search" type="text" placeholder="Cerca cognome">
+<table border="1">
+    <thead>
+        <tr>
+            <th>Nome</th>
+            <th>Cognome</th>
+            <th>Data di nascita</th>
+            <th>Generazione</th>
+            <th>Classe</th>
+        </tr>
+    </thead>
+    <tbody id="tbody"></tbody>
+</table>
+<script>
+//conto dati xml
+var elenco = [];
+//vedo di che generazione e'
+function generazione(dataNascita) {
+    var anno = new Date(dataNascita).getFullYear();
+    if (anno < 1946) {
+        return "Silent Generation";
+    } else if (anno < 1965) {
+        return "Baby Boomers";
+    } else if (anno < 1981) {
+        return "Generazione X";
+    } else if (anno < 1997) {
+        return "Millennials";
+    } else {
+        return "Generazione Z";}
+}
+var richiesta = new XMLHttpRequest();
+richiesta.open("GET", "example.xml");
+richiesta.send();
+//carico il file
+richiesta.onload = function() {
+
+    var xml = richiesta.responseXML;
+    var studenti = xml.getElementsByTagName("studente");
+    //controllo tutti gli studenti trovati
+    for (var i = 0; i < studenti.length; i++) {
+        var s = studenti[i];
+
+        var nome = s.getElementsByTagName("nome")[0].textContent;
+        var cognome = s.getElementsByTagName("cognome")[0].textContent;
+        var data_nascita = s.getElementsByTagName("data_nascita")[0].textContent;
+        var classe = s.getElementsByTagName("classe")[0].textContent;
+        //inserisco i dati bla bla
+        elenco.push({
+            nome: nome,
+            cognome: cognome,
+            data_nascita: data_nascita,
+            classe: classe
+        }); }
+    mostraTutti();
+};
+//mostro i dati sulla tabella 
+function mostraTutti() {
+    var tbody = document.getElementById("tbody");
+    tbody.innerHTML = "";
+    for (var i = 0; i < elenco.length; i++) {
+        var p = elenco[i];
+        tbody.innerHTML +=
+            "<tr>" +
+            "<td>" + p.nome + "</td>" +
+            "<td>" + p.cognome + "</td>" +
+            "<td>" + p.data_nascita + "</td>" +
+            "<td>" + generazione(p.data_nascita) + "</td>" +
+            "<td>" + p.classe + "</td>" +
+            "</tr>";
+    }}
+
+//scelgo i maggiorenni
+document.getElementById("selection").onchange = function() {
+
+    var scelta = this.value;
+    var tbody = document.getElementById("tbody");
+    tbody.innerHTML = "";
+    for (var i = 0; i < elenco.length; i++) {
+        var p = elenco[i];
+        if (scelta == "adult") {
+            //cerco eta'
+            var annoNascita = new Date(p.data_nascita).getFullYear();
+            var annoAttuale = new Date().getFullYear();
+            var eta = annoAttuale - annoNascita;
+            if (eta < 18) {
+                continue;
+            }}
+        tbody.innerHTML +=
+            "<tr>" +
+            "<td>" + p.nome + "</td>" +
+            "<td>" + p.cognome + "</td>" +
+            "<td>" + p.data_nascita + "</td>" +
+            "<td>" + generazione(p.data_nascita) + "</td>" +
+            "<td>" + p.classe + "</td>" +
+            "</tr>";
+    }
+};
+document.getElementById("search").oninput = function() {
+    var testo = this.value.toLowerCase();
+    var tbody = document.getElementById("tbody");
+    tbody.innerHTML = "";
+
+    for (var i = 0; i < elenco.length; i++) {
+        var p = elenco[i];
+        //controllo il cognome che ho scritto nella barra
+        if (p.cognome.toLowerCase().indexOf(testo) !== -1) {
+
+            tbody.innerHTML +=
+                "<tr>" +
+                "<td>" + p.nome + "</td>" +
+                "<td>" + p.cognome + "</td>" +
+                "<td>" + p.data_nascita + "</td>" +
+                "<td>" + generazione(p.data_nascita) + "</td>" +
+                "<td>" + p.classe + "</td>" +
+                "</tr>";
+        } }
+};
+</script>
+</body>
+</html>

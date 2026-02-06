@@ -1,0 +1,2 @@
+t01|Poster Band|Decorazioni|9.90|Poster 50x70
+t02|Lampada da Scrivania|Decorazioni|22.00|LED con intensità regolabile

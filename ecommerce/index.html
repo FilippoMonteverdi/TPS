@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Catalogo - Progetto</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+body{font-family:Arial;margin:20px;color:#222}
+header{margin-bottom:12px}
+#cats button{margin:4px;padding:8px}
+.item{border:1px solid #ddd;padding:8px;margin:8px 0}
+.hidden{display:none}
+#details{margin-top:12px}
+.buy{background:#28a745;color:#fff;border:none;padding:8px;cursor:pointer}
+#receiptBtn{margin-top:8px}
+</style>
+</head>
+<body>
+<header>
+  <h1>Catalogo prodotti</h1>
+  <div id="cats"></div>
+</header>
+<main>
+  <section id="catalogo">
+    <p>Seleziona una macrocategoria per vedere gli oggetti.</p>
+  </section>
+
+  <section id="details" class="hidden">
+    <h2 id="title"></h2>
+    <div id="desc"></div>
+    <div id="price"></div>
+    <button id="buyBtn" class="buy">Acquista</button>
+  </section>
+
+  <div id="checkout" class="hidden">
+    <h3>Checkout</h3>
+    <label>Nome: <input id="cname"></label><br><br>
+    <label>Email: <input id="cemail"></label><br><br>
+    <button id="receiptBtn" class="buy">Conferma e genera scontrino PDF</button>
+  </div>
+</main>
+
+<script>
+var sources = [
+  "products.json",
+  "products.xml",
+  "products.csv",
+  "products.txt"
+];
+var items = []; 
+var categories = {}; 
+
+function httpGet(url, callback) {
+  var req = new XMLHttpRequest();
+  req.open("GET", url, true);
+  req.onreadystatechange = function() {
+    if (req.readyState === 4) {
+      if (req.status >= 200 && req.status < 300) {
+        callback(null, req.responseText);
+      } else {
+        callback(new Error("HTTP " + req.status));
+      }
+    } };
+  req.send();
+}
+
+function parseJSON(text) {
+  try { var data = JSON.parse(text); return data.products || []; } catch(e){ return []; }}
+function parseXML(text) {
+  var parser = new DOMParser();
+  var doc = parser.parseFromString(text,"application/xml");
+  var nodes = doc.getElementsByTagName("product");
+  var out = [];
+  for (var i=0;i<nodes.length;i++) {
+    var n = nodes[i];
+    var id = n.getAttribute("id") || "";
+    var name = n.getElementsByTagName("name")[0].textContent || "";
+    var cat = n.getElementsByTagName("category")[0].textContent || "";
+    var price = n.getElementsByTagName("price")[0].textContent || "0";
+    var desc = n.getElementsByTagName("desc")[0].textContent || "";
+    out.push({id:id,name:name,category:cat,price:parseFloat(price),desc:desc});
+  }
+  return out; }
+function parseCSV(text) {
+  var lines = text.split("\n");
+  var out = [];
+  var headers = [];
+  for (var i=0;i<lines.length;i++) {
+    var line = lines[i].trim();
+    if (!line) continue;
+    var cols = line.split(",");
+    if (i===0) { for (var j=0;j<cols.length;j++) headers.push(cols[j].trim()); continue; }
+    var obj = {};
+    for (var j=0;j<cols.length;j++) { obj[headers[j]] = cols[j].trim(); }
+    out.push({id:obj.id||"", name:obj.name||"", category:obj.category||"", price:parseFloat(obj.price||0), desc:obj.desc||""});
+  }
+  return out;
+}
+
+function parseTXT(text) {
+  var lines = text.split("\n");
+  var out = [];
+  for (var i=0;i<lines.length;i++) {
+    var line = lines[i].trim();
+    if (!line) continue;
+    var parts = line.split("|");
+    out.push({id:parts[0], name:parts[1], category:parts[2], price:parseFloat(parts[3]||0), desc:parts[4]||""});
+  }
+  return out;}
+
+function unifyAndShow() {
+  for (var i=0;i<items.length;i++){ categories[items[i].category]=true; }
+  var catsDiv = document.getElementById("cats");
+  catsDiv.innerHTML = "";
+  for (var cat in categories) {
+    var b = document.createElement("button");
+    b.textContent = cat;
+    b.onclick = (function(c){ return function(){ showCategory(c); }; })(cat);
+    catsDiv.appendChild(b);
+  }
+}
+
+function showCategory(cat) {
+  var main = document.getElementById("catalogo");
+  main.innerHTML = "<h2>" + cat + "</h2>";
+  for (var i=0;i<items.length;i++) {
+    if (items[i].category !== cat) continue;
+    var div = document.createElement("div");
+    div.className = "item";
+    div.innerHTML = "<strong>" + items[i].name + "</strong><br>Prezzo: €" + items[i].price.toFixed(2);
+    var v = document.createElement("button");
+    v.textContent = "Vedi";
+    (function(it){ v.onclick = function(){ showDetails(it); }; })(items[i]);
+    div.appendChild(document.createElement("br"));
+    div.appendChild(v);
+    main.appendChild(div);
+  } }
+function showDetails(it) {
+  document.getElementById("details").className = "";
+  document.getElementById("title").textContent = it.name;
+  document.getElementById("desc").textContent = it.desc;
+  document.getElementById("price").textContent = "Prezzo: €" + it.price.toFixed(2);
+  document.getElementById("buyBtn").onclick = function() {
+    document.getElementById("checkout").className = "";
+    document.getElementById("receiptBtn").onclick = function(){ generatePDF(it); };
+  };
+}
+function generatePDF(it) {
+  var name = document.getElementById("cname").value || "Cliente";
+  var email = document.getElementById("cemail").value || "";
+  var doc = new jspdf.jsPDF();
+  doc.setFontSize(14);
+  doc.text("Scontrino di acquisto",14,20);
+  doc.setFontSize(11);
+  doc.text("Prodotto: " + it.name,14,34);
+  doc.text("Descrizione: " + it.desc,14,42);
+  doc.text("Prezzo: €" + it.price.toFixed(2),14,50);
+  doc.text("Acquirente: " + name,14,60);
+  doc.text("Email: " + email,14,68);
+  var now = new Date();
+  doc.text("Data: " + now.toLocaleString(),14,78);
+  doc.save("scontrino.pdf");
+  alert("Scontrino generato!");}
+function loadAll() {
+  var remaining = sources.length;
+  for (var s=0;s<sources.length;s++) {
+    (function(src){
+      httpGet(src, function(err, text){
+        if (!err) {
+          if (src.match(/\.json$/)) {
+            var p = parseJSON(text);
+            for (var i=0;i<p.length;i++) items.push(p[i]);
+          } else if (src.match(/\.xml$/)) {
+            var p = parseXML(text);
+            for (var i=0;i<p.length;i++) items.push(p[i]);
+          } else if (src.match(/\.csv$/)) {
+            var p = parseCSV(text);
+            for (var i=0;i<p.length;i++) items.push(p[i]);
+          } else {
+            var p = parseTXT(text);
+            for (var i=0;i<p.length;i++) items.push(p[i]);
+          }
+        } else {
+          console.warn("Impossibile caricare: " + src);
+        }
+        remaining--;
+        if (remaining===0) unifyAndShow();
+      });
+    })(sources[s]);
+  }
+}
+
+loadAll();
+</script>
+</body>
+</html>

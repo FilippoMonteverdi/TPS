@@ -1,0 +1,6 @@
+{
+  "products": [
+    {"id":"j01","name":"Cuffie Gaming","category":"Elettronica","price":59.9,"desc":"Cuffie stereo con microfono."},
+    {"id":"j02","name":"Tastiera Meccanica","category":"Elettronica","price":89.5,"desc":"Switch blu, retroilluminazione."}
+  ]
+}
